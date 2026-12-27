@@ -36,7 +36,7 @@ Windows, g++ 15.1.0 (MinGW-W64), -O3.
 One machine and one block size. Cache misses were not measured, and compiler
 auto-vectorization may contribute to the speedups.
 
-Built with AI assistance.
+
 
 ## Reference
 https://github.com/mit-han-lab/parallel-computing-tutorial
