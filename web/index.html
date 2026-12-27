@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Matrix multiplication benchmark</title>
+<style>
+:root{--bg:#f3f6f7;--fg:#14252e;--mute:#566a74;--bar:#1f6f8b;--best:#c2571a;--line:#cdd8dc;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--bg:#10222b;--fg:#e6eff2;--mute:#9bb0b9;--bar:#63b7d1;--best:#f29a5c;--line:#2b434e}}
+body{margin:0 auto;max-width:760px;padding:32px 16px;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif}
+h1{font-size:1.8rem;line-height:1.2;margin:0 0 8px}p{color:var(--mute)}
+h2{font-size:1.1rem;border-bottom:1px solid var(--line);padding-bottom:4px;margin-top:32px}
+.row{display:grid;grid-template-columns:6rem 1fr 9rem;gap:8px;align-items:center;margin:6px 0}
+.bar{height:16px;background:var(--bar);min-width:2px}.best .bar{background:var(--best)}
+.val{font-variant-numeric:tabular-nums;font-size:.9rem}
+</style></head><body>
+<h1>How much does memory access order matter?</h1>
+<p>Four ways to multiply the same n × n matrices. Shorter bars are faster; each size has its own scale.</p>
+<label>Load another results.json: <input type="file" id="file" accept=".json"></label>
+<p id="note">Showing the saved run (block size 64).</p>
+<main id="out"></main>
+<script>
+const saved = {"block": 64, "results": [{"n": 256, "version": "naive", "seconds": 0.0211225, "match": true}, {"n": 256, "version": "reordered", "seconds": 0.0050432, "match": true}, {"n": 256, "version": "tiled", "seconds": 0.0028727, "match": true}, {"n": 256, "version": "threaded", "seconds": 0.0066397, "match": true}, {"n": 512, "version": "naive", "seconds": 0.337872, "match": true}, {"n": 512, "version": "reordered", "seconds": 0.0237276, "match": true}, {"n": 512, "version": "tiled", "seconds": 0.0243741, "match": true}, {"n": 512, "version": "threaded", "seconds": 0.0122035, "match": true}, {"n": 1024, "version": "naive", "seconds": 10.4819, "match": true}, {"n": 1024, "version": "reordered", "seconds": 0.627898, "match": true}, {"n": 1024, "version": "tiled", "seconds": 0.606744, "match": true}, {"n": 1024, "version": "threaded", "seconds": 0.308585, "match": true}]};
+function draw(data){
+  const out=document.getElementById('out'); out.textContent='';
+  for(const n of new Set(data.results.map(r=>r.n))){
+    const rows=data.results.filter(r=>r.n===n), times=rows.map(r=>r.seconds);
+    const max=Math.max(...times), min=Math.min(...times), base=rows.find(r=>r.version==='naive');
+    const h=document.createElement('h2'); h.textContent='n = '+n; out.append(h);
+    for(const r of rows){
+      const row=document.createElement('div'); row.className='row'+(r.seconds===min?' best':'');
+      const name=document.createElement('span'); name.textContent=r.version;
+      const track=document.createElement('div'), bar=document.createElement('div');
+      bar.className='bar'; bar.style.width=(100*r.seconds/max)+'%'; track.append(bar);
+      const val=document.createElement('span'); val.className='val';
+      val.textContent=r.seconds.toPrecision(3)+' s'+(base?', '+(base.seconds/r.seconds).toFixed(1)+'×':'')+(r.match?'':' MISMATCH');
+      row.append(name,track,val); out.append(row);
+    }
+  }
+}
+document.getElementById('file').onchange=async e=>{
+  const f=e.target.files[0]; if(!f) return;
+  const note=document.getElementById('note');
+  try{draw(JSON.parse(await f.text())); note.textContent='Showing '+f.name+'.';}
+  catch{note.textContent='Could not read that file. Choose a results.json made by this program.';}
+};
+draw(saved);
+</script></body></html>

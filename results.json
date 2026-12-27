@@ -1,0 +1,18 @@
+{
+  "threads": 4,
+  "block": 64,
+  "results": [
+    {"n": 256, "version": "naive", "seconds": 0.0676184, "match": true},
+    {"n": 256, "version": "reordered", "seconds": 0.0249408, "match": true},
+    {"n": 256, "version": "tiled", "seconds": 0.0119725, "match": true},
+    {"n": 256, "version": "threaded", "seconds": 0.0179542, "match": true},
+    {"n": 512, "version": "naive", "seconds": 0.577511, "match": true},
+    {"n": 512, "version": "reordered", "seconds": 0.0342262, "match": true},
+    {"n": 512, "version": "tiled", "seconds": 0.0431104, "match": true},
+    {"n": 512, "version": "threaded", "seconds": 0.0130367, "match": true},
+    {"n": 1024, "version": "naive", "seconds": 12.0449, "match": true},
+    {"n": 1024, "version": "reordered", "seconds": 0.704059, "match": true},
+    {"n": 1024, "version": "tiled", "seconds": 0.598391, "match": true},
+    {"n": 1024, "version": "threaded", "seconds": 0.304025, "match": true}
+  ]
+}
